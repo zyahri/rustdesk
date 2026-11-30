@@ -145,10 +145,12 @@ jobs:
       - name: Build self-extracted executable
         shell: bash
         run: |
+          # The installer expects <app name>.exe; it does not rename the binary itself.
+          mv ./rustdesk/rustdesk.exe ./rustdesk/EzRemote.exe
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/EzRemote.exe
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/ezremote-${{ env.VERSION }}-x86_64.exe
