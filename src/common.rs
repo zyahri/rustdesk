@@ -2506,7 +2506,18 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// EzRemote: managed company devices, so the UI and tray do not offer "Stop service".
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn hide_stop_service() {
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_HIDE_STOP_SERVICE.to_owned(), "Y".to_owned());
+}
+
 pub fn load_custom_client() {
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    hide_stop_service();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
